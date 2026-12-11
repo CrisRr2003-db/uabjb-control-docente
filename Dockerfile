@@ -13,5 +13,7 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && chmod +x docker/start.sh \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
+RUN echo "max_execution_time = 300" > /usr/local/etc/php/conf.d/timeouts.ini
+
 EXPOSE 10000
 CMD ["/var/www/html/docker/start.sh"]
