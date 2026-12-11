@@ -1,0 +1,16 @@
+FROM php:8.5-fpm-alpine
+
+RUN apk add --no-cache nginx bash curl ca-certificates libpng-dev libzip-dev oniguruma-dev \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /var/www/html
+COPY . .
+
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && cp docker/default.conf /etc/nginx/http.d/default.conf \
+    && chmod +x docker/start.sh \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
+EXPOSE 10000
+CMD ["/var/www/html/docker/start.sh"]
